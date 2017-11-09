@@ -224,9 +224,15 @@ AddExecutor(ExecutorType.Activate, CardId.GalaxyCyclone, DefaultGalaxyCyclone);
 ```
 类似的变量还有：
 * ActivateDescription  
-  用于判断发动的是哪个效果（参考鸟铳士的`DefaultCastelTheSkyblasterMusketeerEffect`）
+  用于判断发动的是哪个效果，-1则为诱发效果（参考鸟铳士的`DefaultCastelTheSkyblasterMusketeerEffect`）
 * LastChainPlayer  
   上次发动效果的玩家，0表示自己，1表示对面，-1表示没有人（针对不入连锁的召唤的神宣等）
 * Duel的Player, ChainTargets, LastSummonPlayer, LifePoints 等属性
 
-### 10. 继续编写AI的一些提示
+### 10. 一次发动选择多次卡
+
+### 11. 重载OnNewTurn实现回合开始时重置的变量
+
+### 12. 更多重载
+
+### 13. 继续编写AI的一些提示
