@@ -191,3 +191,42 @@ AddExecutor(ExecutorType.Activate, CardId.GalaxyCyclone, DefaultGalaxyCyclone);
 `DefaultHarpiesFeatherDusterFirst`就是对方有2张以上魔陷才发动。利用AI按顺序判断是否发动的特点，来达成我们的目的。
 
 ### 8. ExecutorType介绍
+`ExecutorType`有如下几种：
+* Summon  
+  通常召唤，包括上级召唤
+* SpSummon  
+  特殊召唤，包括同调超量等，不包括仪式和融合，也不包括入连锁的特殊召唤。
+* Repos  
+  改变攻守
+* MonsterSet  
+  怪兽卡放置
+* SpellSet  
+  魔陷卡放置，包括古遗物等卡的作为魔陷放置
+* Activate  
+  发动，包括卡的发动和效果的发动，和诱发效果的发动
+* SummonOrSet  
+  对方怪兽比较强则放置，否则召唤
+
+### 9. 一些“全局”变量
+每个Executor设定的函数被执行前，都会将变量`Card`设置为当前被判断是否要发动或召唤的那张卡。
+
+比如我们想让哥布林德伯格只在手里有这张卡以外的4星怪兽时才召唤：
+```c#
+        private bool GoblindberghSummon()
+        {
+            foreach (ClientCard card in Bot.Hand.GetMonsters())
+            {
+                if (!card.Equals(Card) && card.IsMonster() && card.Level == 4)
+                    return true;
+            }
+            return false;
+        }
+```
+类似的变量还有：
+* ActivateDescription
+  用于判断发动的是哪个效果（参考鸟铳士的`DefaultCastelTheSkyblasterMusketeerEffect`）
+* LastChainPlayer
+  上次发动效果的玩家，0表示自己，1表示对面，-1表示没有人（针对不入连锁的召唤的神宣等）
+* Duel的Player, ChainTargets, LastSummonPlayer, LifePoints 等属性
+
+### 10. 继续编写AI的一些提示
