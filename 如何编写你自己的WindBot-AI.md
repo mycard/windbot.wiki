@@ -142,3 +142,52 @@ AddExecutor(ExecutorType.Summon, CardId.Raiden);
 
 **每当AI可以发动效果或召唤，它会检查当前的卡组的Executor，依次判断里面的操作是否可用，如果可用则进行操作。**  
 **然后会重新从头开始，因为YGOPro不支持一次进行2个操作，而是在进行完一个操作之后重新发给客户端可进行的操作的列表。**
+
+### 6. 稍微复杂一点，满足条件才发增援，并且选择指定的卡
+现在我们看下一张卡，假如我们想要增援在手里没有莱登时拿莱登，没有小飞机时拿小飞机，都有则不发动，怎么办？
+
+在LightswornExecutor下（不是构造函数里）创建一个函数：
+```c#
+        private bool ReinforcementOfTheArmyEffect()
+        {
+            if (!Bot.HasInHand(CardId.Raiden))
+            {
+                AI.SelectCard(CardId.Raiden);
+                return true;
+            }
+            else if (!Bot.HasInHand(CardId.Goblindbergh))
+            {
+                AI.SelectCard(CardId.Goblindbergh);
+                return true;
+            }
+            return false;
+        }
+```
+然后在LightswornExecutor的构造函数里注册增援的Executor：
+```c#
+AddExecutor(ExecutorType.Activate, CardId.ReinforcementOfTheArmy, ReinforcementOfTheArmyEffect);
+```
+这样，当ReinforcementOfTheArmyEffect返回true时，就会发动增援了。
+
+`Bot`是`ClientField`的一个实例，具有`GetMonsters`, `HasInHand`等方法。
+
+`AI.SelectCard`的作用是预先选择卡片。在决定发动某个效果前调用，然后要选择卡片时就会按设定的目标选择了。
+
+### 7. 使用默认的卡片Executor，以及一个技巧
+`DefaultExecutor`里已经为很多卡片写了默认的Executor。因为我们的`LightswornExecutor`继承自它，我们可以直接使用。
+
+比如银河旋风。
+```c#
+AddExecutor(ExecutorType.Activate, CardId.GalaxyCyclone, DefaultGalaxyCyclone);
+```
+`DefaultGalaxyCyclone`的功能是这卡在墓地时对方有表侧的魔陷就以它为对象发动，这卡在其他地方就以对方里侧的魔陷为对象发动。
+
+现在有个小问题，如果手里同时有羽毛扫和银河旋风，对方盖了2张魔陷时，我们希望先发羽毛扫，但对方只有1张魔陷时就先发银河旋风，怎么办？
+
+我们用的办法是为羽毛扫注册2个Executor，一个是当对方有2张以上魔陷时发动，一个是能发就发。
+
+![image](https://user-images.githubusercontent.com/13391795/32606747-6f4d3cda-c591-11e7-8283-c102aa254d47.png)
+
+`DefaultHarpiesFeatherDusterFirst`就是对方有2张以上魔陷才发动。利用AI按顺序判断是否发动的特点，来达成我们的目的。
+
+### 8. ExecutorType介绍
