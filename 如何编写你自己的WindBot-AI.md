@@ -44,4 +44,27 @@ namespace WindBot.Game.AI.Decks
     }
 }
 ```
-可以看到，在`WindBot.Game.AI.Decks`下新建的`LightswornExecutor`继承了`DefaultExecutor`。
+可以看到，在`WindBot.Game.AI.Decks`下新建的`LightswornExecutor`继承了`DefaultExecutor`。  
+Deck属性的第一个参数是卡组名，第二个是卡组文件名。
+
+### 3. 跑一下看看
+在YGOPro中建立主机后，使用以下参数在VS中启动
+```
+Deck=Lightsworn
+```
+![image](https://user-images.githubusercontent.com/13391795/32602411-f7bd8df6-c580-11e7-8acf-1d3fcdf2f450.png)
+
+如果一切正常，你可以看到AI加入房间并且准备了。
+
+* 如果AI没有出现，请确定是先建立主机才启动的WindBot。
+* 如果AI不准备，请确定卡组文件放到了正确的位置，并且WindBot有正确的cards.cdb。
+
+但是开始游戏后我们会发现AI什么牌都不会出，这是因为我们没有给AI指定卡的使用方法。
+
+**WindBot只会使用卡组的Executor中指定了的卡，其他卡一律不做任何操作。**
+
+**所以我们要做的事就是为每张卡写用法。**
+
+（当然dalao可以尝试写一个所有卡都会用的Executor）
+
+### 4. 建立卡名类
