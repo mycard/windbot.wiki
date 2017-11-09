@@ -68,3 +68,73 @@ Deck=Lightsworn
 （当然dalao可以尝试写一个所有卡都会用的Executor）
 
 ### 4. 建立卡名类
+为便于在代码中指定卡名，我们建立一个CardId类，把每个卡名写成常量。
+
+在LightswornExecutor下（不是构造函数里）创建CardId类，定义卡组里的每张卡的ID：
+```c#
+        public class CardId
+        {
+            public const int JudgmentDragon = 57774843;
+            public const int Wulf = 58996430;
+            public const int Garoth = 59019082;
+            public const int Raiden = 77558536;
+            public const int Lyla = 22624373;
+            public const int Felis = 73176465;
+            public const int Lumina = 95503687;
+            public const int Minerva = 40164421;
+            public const int Ryko = 21502796;
+            public const int PerformageTrickClown = 67696066;
+            public const int Goblindbergh = 25259669;
+            public const int ThousandBlades = 1833916;
+            public const int Honest = 37742478;
+            public const int GlowUpBulb = 67441435;
+
+            public const int SolarRecharge = 691925;
+            public const int GalaxyCyclone = 5133471;
+            public const int HarpiesFeatherDuster = 18144506;
+            public const int ReinforcementOfTheArmy = 32807846;
+            public const int MetalfoesFusion = 73594093;
+            public const int ChargeOfTheLightBrigade = 94886282;
+
+            public const int Michael = 4779823;
+            public const int MinervaTheExalted = 30100551;
+            public const int TrishulaDragonOfTheIceBarrier = 52687916;
+            public const int ScarlightRedDragonArchfiend = 80666118;
+            public const int PSYFramelordOmega = 74586817;
+            public const int PSYFramelordZeta = 37192109;
+            public const int NumberS39UtopiatheLightning = 56832966;
+            public const int Number39Utopia = 84013237;
+            public const int CastelTheSkyblasterMusketeer = 82633039;
+            public const int EvilswarmExcitonKnight = 46772449;
+            public const int DanteTravelerOfTheBurningAbyss = 83531441;
+            public const int DecodeTalker = 1861629;
+            public const int MissusRadiant = 3987233;
+        }
+
+```
+
+![image](https://user-images.githubusercontent.com/13391795/32602779-63eed862-c582-11e7-9624-1c6c80cd61a1.png)
+
+如果你感觉英文卡名看不懂，也可以用中文，不过这会导致其他人看不懂，自行权衡吧。
+
+### 5. 最简单的Executor，让AI会发羽毛扫，会通招莱登
+除了卡组的Executor，每张卡片都应该有一个或多个Executor。
+
+下面我们在LightswornExecutor的构造函数里注册两个Executor：
+```c#
+AddExecutor(ExecutorType.Activate, CardId.HarpiesFeatherDuster);
+```
+这让AI在HarpiesFeatherDuster可以发动时发动它。
+```c#
+AddExecutor(ExecutorType.Summon, CardId.Raiden);
+```
+这让AI在Raiden可以通常召唤时召唤它。
+
+![image](https://user-images.githubusercontent.com/13391795/32603140-977bd062-c583-11e7-98e4-7f9daa2e3ea0.png)
+
+在AI的主要阶段，手里同时有莱登和羽毛扫，如何决定先后顺序呢？
+
+答案是根据注册Executor的顺序，先注册的先操作。
+
+**每当AI可以发动效果或召唤，它会检查当前的卡组的Executor，依次判断里面的操作是否可用，如果可用则进行操作。**  
+**然后会重新从头开始，因为YGOPro不支持一次进行2个操作，而是在进行完一个操作之后重新发给客户端可进行的操作的列表。**
