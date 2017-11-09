@@ -1,5 +1,3 @@
-# Running Windbot
-
 When WindBot is launched, it will connect to a host of YGOPro. The default is 127.0.0.1 7911 if no parameter is set. (7911 is the default port of YGOPro local host if you didn't change it in system.conf)
 
 
