@@ -22,7 +22,9 @@ There will be an English version of this document.
 ### 2. 创建Executor
 Executor（与Java的那个无关）是执行者的意思，用来给每个卡组规定每张卡片的用法等。
 
-在Game\AI\Decks下新建代码文件，命名为`LightswornExecutor`。
+在Game\AI\Decks下新建代码文件，命名为`LightswornExecutor`。  
+（你操作时，LightswornExecutor可能已经被写好了，所以换个NewLightswornExecutor之类的名字）
+
 在其中写以下代码：
 ```c#
 using YGOSharp.OCGWrapper.Enums;
