@@ -1,4 +1,6 @@
 WindBot用C#开发。C#比较易于使用，因此编写一个AI并不困难。本文以编写一个光道卡组为例，介绍编写WindBot AI的方法。
+
+There will be an English version of this document.
 ## 准备工作
 * Visual Studio  
   在VS2015上测试通过，VS2010理论上可用.
@@ -61,7 +63,7 @@ Deck=Lightsworn
 
 但是开始游戏后我们会发现AI什么牌都不会出，这是因为我们没有给AI指定卡的使用方法。
 
-**WindBot只会使用卡组的Executor中指定了的卡，其他卡一律不做任何操作。**
+**WindBot只会使用卡组的Executor中指定了的卡，其他卡一律不做任何操作，除了攻击和必发效果。**
 
 **所以我们要做的事就是为每张卡写用法。**
 
