@@ -234,7 +234,7 @@ AddExecutor(ExecutorType.Activate, CardId.GalaxyCyclone, DefaultGalaxyCyclone);
 
 这时我们可以使用`AI.SelectNextCard`和`AI.SelectThirdCard`来实现。
 
-以露米娜丝的效果为例，我们想让她在墓地没有莱登时优先丢弃莱登，否则丢弃沃尔夫等。
+以露米娜丝的效果为例，我们想让她在墓地没有莱登时优先丢弃莱登，否则丢弃沃尔夫等卡，然后特殊召唤莱登等调整。
 ```c#
         private bool LuminaEffect()
         {
@@ -258,9 +258,47 @@ AddExecutor(ExecutorType.Activate, CardId.GalaxyCyclone, DefaultGalaxyCyclone);
             return true;
         }
 ```
+当然，实际上的判断应该比这更详细，比如下面要讲到的小丑的判断……
 
 ### 11. 重载OnNewTurn实现回合开始时重置的变量
+如果这个回合没有使用过戏法小丑的效果，我们会想把它丢到墓地，但如果已经使用过，就不必了。
 
+这时我们可以在LightswornExecutor下注册一个`ClownUsed`的变量，当判断小丑是否发动效果时将其设置成true。
+```c#
+bool ClownUsed = false;
+```
+```c#
+        private bool PerformageTrickClownEffect()
+        {
+            ClownUsed = true;
+            AI.SelectPosition(CardPosition.FaceUpDefence);
+            return true;
+        }
+```
+我们还需要在回合开始时重置`ClownUsed`。
+
+Executor提供了`OnNewTurn`，默认什么都不做，我们只需要重载它。
+```c#
+        public override void OnNewTurn()
+        {
+            ClownUsed = false;
+        }
+```
+
+这样，露米娜丝的判断就可以多一个else：
+```c#
+            if (!Bot.HasInGraveyard(CardId.Raiden) && Bot.HasInHand(CardId.Raiden))
+            {
+                AI.SelectCard(CardId.Raiden);
+            }
+            else if (!ClownUsed && Bot.HasInHand(CardId.PerformageTrickClown))
+            {
+                AI.SelectCard(CardId.PerformageTrickClown);
+            }
+            else
+            {
+...
+```
 ### 12. 更多重载
 
 ### 13. 继续编写AI的一些提示
