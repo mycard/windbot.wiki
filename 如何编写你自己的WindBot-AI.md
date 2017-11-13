@@ -264,6 +264,9 @@ AddExecutor(ExecutorType.Activate, CardId.GalaxyCyclone, DefaultGalaxyCyclone);
 一张卡可能有多个效果，比如鸟铳士和光道圣女。这些效果可以被写到同一个Executor里，也可以写多个。
 
 要判断发动的哪个效果，可以根据卡片的位置判断，同一个位置的多个效果可以根据效果的描述判断。
+
+（比如青眼精灵龙的墓地效果发动无效和解放自己特殊召唤）
+
 ![image](https://user-images.githubusercontent.com/13391795/32728697-43579fe8-c8bc-11e7-8bab-64a051f02964.png)
 
 ```c#
@@ -323,6 +326,8 @@ AddExecutor(ExecutorType.Activate, CardId.GalaxyCyclone, DefaultGalaxyCyclone);
         }
 ```
 鸟铳士如果是第一个效果，不发动。第二个效果选择需要解决的对方的卡发动。
+
+值得注意的是，ActivateDescription为-1时，表示没有其他效果可选。
 
 ### 12. 重载OnNewTurn实现回合开始时重置的变量
 如果这个回合没有使用过戏法小丑的效果，我们会想把它丢到墓地，但如果已经使用过，就不必了。
