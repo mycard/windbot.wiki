@@ -287,6 +287,8 @@ Executor提供了`OnNewTurn`，默认什么都不做，我们只需要重载它�
 
 这样，露米娜丝的判断就可以多一个else：
 ```c#
+        private bool LuminaEffect()
+        {
             if (!Bot.HasInGraveyard(CardId.Raiden) && Bot.HasInHand(CardId.Raiden))
             {
                 AI.SelectCard(CardId.Raiden);
@@ -300,5 +302,35 @@ Executor提供了`OnNewTurn`，默认什么都不做，我们只需要重载它�
 ...
 ```
 ### 12. 更多重载
+除了`OnNewTurn`之外，Executor还有很多可以重载的方法。一些常用的如下：
+
+* OnSelectHand
+  猜拳赢时决定先后攻
+* OnSelectCard
+  处理复杂的选择卡片情况，参考青眼AI的龙觉醒旋律
+* OnSelectPendulumSummon
+  选择要被灵摆召唤的怪兽
+* OnPreBattleBetween
+  决定攻击是否不能进行
+
+详细介绍一下`OnPreBattleBetween`。
+
+AI判断能否攻击之前，会以自己的attacker和对方的defender为参数调用一次`OnPreBattleBetween`，如果返回值为false，则表示不能攻击。但`OnPreBattleBetween`不直接比较攻击力，而是更新`RealPower`，由AI的其他部分来比较`RealPower`。
+
+所有AI继承的`DefaultExecutor`已经重载了`OnPreBattleBetween`，写了电光皇和水晶翼等常见卡的`RealPower`。
+
+我们的光道卡组投入了欧尼斯特，所以需要再重载一次，更新`RealPower`。
+```c#
+        public override bool OnPreBattleBetween(ClientCard attacker, ClientCard defender)
+        {
+            if (!defender.IsMonsterHasPreventActivationEffectInBattle())
+            {
+                if (attacker.Attribute == (int)CardAttribute.Light && Bot.HasInHand(CardId.Honest))
+                    attacker.RealPower = attacker.RealPower + defender.Attack;
+            }
+            return base.OnPreBattleBetween(attacker, defender);
+        }
+```
+如果对方的defender不是电光皇等阻止欧尼斯特发动效果的卡，attacker是光属性，手里有欧尼斯特，就更新attacker的`RealPower`。然后返回被继承的`OnPreBattleBetween`继续处理其他情况。
 
 ### 13. 继续编写AI的一些提示
