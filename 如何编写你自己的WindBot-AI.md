@@ -397,13 +397,13 @@ Executor提供了`OnNewTurn`，默认回合开始时什么都不做，我们可�
 ### 14. 更多重载
 除了`OnNewTurn`之外，Executor还有很多可以重载的方法。一些常用的如下：
 
-* OnSelectHand
+* OnSelectHand  
   猜拳赢时决定先后攻
-* OnSelectCard
+* OnSelectCard  
   处理复杂的选择卡片情况，参考青眼AI的龙觉醒旋律
-* OnSelectPendulumSummon
+* OnSelectPendulumSummon  
   选择要被灵摆召唤的怪兽
-* OnPreBattleBetween
+* OnPreBattleBetween  
   决定攻击是否不能进行
 
 详细介绍一下`OnPreBattleBetween`。
