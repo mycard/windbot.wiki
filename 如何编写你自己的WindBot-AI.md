@@ -269,6 +269,7 @@ AddExecutor(ExecutorType.Activate, CardId.GalaxyCyclone, DefaultGalaxyCyclone);
 
 ![image](https://user-images.githubusercontent.com/13391795/32728697-43579fe8-c8bc-11e7-8bab-64a051f02964.png)
 
+以光道圣女和鸟铳士的Executor为例：
 ```c#
         private bool MinervaTheExaltedEffect()
         {
@@ -329,7 +330,30 @@ AddExecutor(ExecutorType.Activate, CardId.GalaxyCyclone, DefaultGalaxyCyclone);
 
 值得注意的是，ActivateDescription为-1时，表示没有其他效果可选。
 
-### 12. 重载OnNewTurn实现回合开始时重置的变量
+### 12. 如何进入战斗阶段？
+答案是，主阶段能干的所有事情干完后，自动进入战斗阶段。
+
+也就是说，注册的所有Executor都检查若干遍，没有返回true后，就会进入战斗阶段了。
+
+需要注意的是，这个过程不是一次性的，发动或召唤任意卡之后，会重新从头开始检查。
+
+具体到YGOPro的实现，主要阶段时，发送一个`MSG_SELECT_IDLECMD`给客户端，包含了所有能召唤/发动/覆盖的卡的列表。任意操作处理完成后，重新发送`MSG_SELECT_IDLECMD`。
+
+WindBot收到`MSG_SELECT_IDLECMD`后，依次检查注册的Executor，看是否可以发动或召唤，可以则调用Executor的条件来判断是否需要执行。执行完成后重新收到`MSG_SELECT_IDLECMD`，重复这一步骤。
+
+选择连锁同理。
+
+那么，有些操作想只在主要阶段2进行，怎么办？
+
+判断`Duel.Phase == DuelPhase.Main2`就可以了。或者使用`AI.Utils.IsTurn1OrMain2()`。
+```c#
+        public bool IsTurn1OrMain2()
+        {
+            return Duel.Turn == 1 || Duel.Phase == DuelPhase.Main2;
+        }
+```
+
+### 13. 重载OnNewTurn实现回合开始时重置的变量
 如果这个回合没有使用过戏法小丑的效果，我们会想把它丢到墓地，但如果已经使用过，就不必了。
 
 这时我们可以在LightswornExecutor下注册一个`ClownUsed`的变量，当判断小丑是否发动效果时将它设置成true再发动小丑，然后在相关卡发动效果时检查它。
@@ -370,7 +394,7 @@ Executor提供了`OnNewTurn`，默认回合开始时什么都不做，我们可�
             {
 ...
 ```
-### 13. 更多重载
+### 14. 更多重载
 除了`OnNewTurn`之外，Executor还有很多可以重载的方法。一些常用的如下：
 
 * OnSelectHand
@@ -402,4 +426,4 @@ AI判断能否攻击之前，会以自己的attacker和对方的defender为参�
 ```
 如果对方的defender不是电光皇等阻止欧尼斯特发动效果的卡，attacker是光属性，手里有欧尼斯特，就更新attacker的`RealPower`。然后返回被继承的`OnPreBattleBetween`继续处理其他情况。
 
-### 14. 继续编写AI的一些提示
+### 15. 继续编写AI的一些提示
