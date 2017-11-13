@@ -260,10 +260,74 @@ AddExecutor(ExecutorType.Activate, CardId.GalaxyCyclone, DefaultGalaxyCyclone);
 ```
 当然，实际上的判断应该比这更详细，比如下面要讲到的小丑的判断……
 
-### 11. 重载OnNewTurn实现回合开始时重置的变量
+### 11. 一张卡的多个效果
+一张卡可能有多个效果，比如鸟铳士和光道圣女。这些效果可以被写到同一个Executor里，也可以写多个。
+
+要判断发动的哪个效果，可以根据卡片的位置判断，同一个位置的多个效果可以根据效果的描述判断。
+![image](https://user-images.githubusercontent.com/13391795/32728697-43579fe8-c8bc-11e7-8bab-64a051f02964.png)
+
+```c#
+        private bool MinervaTheExaltedEffect()
+        {
+            if (Card.Location == CardLocation.MonsterZone)
+            {
+                return true;
+            }
+            else
+            {
+                IList<ClientCard> targets = new List<ClientCard>();
+
+                ClientCard target1 = AI.Utils.GetBestEnemyMonster();
+                if (target1 != null)
+                    targets.Add(target1);
+                ClientCard target2 = AI.Utils.GetBestEnemySpell();
+                if (target2 != null)
+                    targets.Add(target2);
+
+                foreach (ClientCard target in Enemy.GetMonsters())
+                {
+                    if (targets.Count >= 3)
+                        break;
+                    if (!targets.Contains(target))
+                        targets.Add(target);
+                }
+                foreach (ClientCard target in Enemy.GetSpells())
+                {
+                    if (targets.Count >= 3)
+                        break;
+                    if (!targets.Contains(target))
+                        targets.Add(target);
+                }
+                if (targets.Count == 0)
+                    return false;
+
+                AI.SelectNextCard(targets);
+                return true;
+            }
+        }
+```
+光道圣女如果是场上的效果，直接发动，否则预先选择要破坏的3张卡再发动。
+
+```c#
+        protected bool DefaultCastelTheSkyblasterMusketeerEffect()
+        {
+            if (ActivateDescription == AI.Utils.GetStringId(_CardId.CastelTheSkyblasterMusketeer, 0))
+                return false;
+            ClientCard target = AI.Utils.GetProblematicEnemyCard();
+            if (target != null)
+            {
+                AI.SelectNextCard(target);
+                return true;
+            }
+            return false;
+        }
+```
+鸟铳士如果是第一个效果，不发动。第二个效果选择需要解决的对方的卡发动。
+
+### 12. 重载OnNewTurn实现回合开始时重置的变量
 如果这个回合没有使用过戏法小丑的效果，我们会想把它丢到墓地，但如果已经使用过，就不必了。
 
-这时我们可以在LightswornExecutor下注册一个`ClownUsed`的变量，当判断小丑是否发动效果时将其设置成true。
+这时我们可以在LightswornExecutor下注册一个`ClownUsed`的变量，当判断小丑是否发动效果时将它设置成true再发动小丑，然后在相关卡发动效果时检查它。
 ```c#
 bool ClownUsed = false;
 ```
@@ -277,7 +341,7 @@ bool ClownUsed = false;
 ```
 我们还需要在回合开始时重置`ClownUsed`。
 
-Executor提供了`OnNewTurn`，默认什么都不做，我们只需要重载它。
+Executor提供了`OnNewTurn`，默认回合开始时什么都不做，我们可以重载它。
 ```c#
         public override void OnNewTurn()
         {
@@ -301,7 +365,7 @@ Executor提供了`OnNewTurn`，默认什么都不做，我们只需要重载它�
             {
 ...
 ```
-### 12. 更多重载
+### 13. 更多重载
 除了`OnNewTurn`之外，Executor还有很多可以重载的方法。一些常用的如下：
 
 * OnSelectHand
@@ -333,4 +397,4 @@ AI判断能否攻击之前，会以自己的attacker和对方的defender为参�
 ```
 如果对方的defender不是电光皇等阻止欧尼斯特发动效果的卡，attacker是光属性，手里有欧尼斯特，就更新attacker的`RealPower`。然后返回被继承的`OnPreBattleBetween`继续处理其他情况。
 
-### 13. 继续编写AI的一些提示
+### 14. 继续编写AI的一些提示
