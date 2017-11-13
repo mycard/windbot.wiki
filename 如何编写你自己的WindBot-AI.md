@@ -216,7 +216,7 @@ AddExecutor(ExecutorType.Activate, CardId.GalaxyCyclone, DefaultGalaxyCyclone);
         {
             foreach (ClientCard card in Bot.Hand.GetMonsters())
             {
-                if (!card.Equals(Card) && card.IsMonster() && card.Level == 4)
+                if (!card.Equals(Card) && card.Level == 4)
                     return true;
             }
             return false;
@@ -230,6 +230,34 @@ AddExecutor(ExecutorType.Activate, CardId.GalaxyCyclone, DefaultGalaxyCyclone);
 * Duel的Player, ChainTargets, LastSummonPlayer, LifePoints 等属性
 
 ### 10. 一次发动选择多次卡
+对于带COST的效果，或者废铁龙之类的效果，我们需要在一次发动中进行多次选择。而`AI.SelectCard`只能设定一个选择。
+
+这时我们可以使用`AI.SelectNextCard`和`AI.SelectThirdCard`来实现。
+
+以露米娜丝的效果为例，我们想让她在墓地没有莱登时优先丢弃莱登，否则丢弃沃尔夫等。
+```c#
+        private bool LuminaEffect()
+        {
+            if (!Bot.HasInGraveyard(CardId.Raiden) && Bot.HasInHand(CardId.Raiden))
+            {
+                AI.SelectCard(CardId.Raiden);
+            }
+            else
+            {
+                AI.SelectCard(new[] {
+                    CardId.Wulf,
+                    CardId.Felis,
+                    CardId.Minerva,
+                    CardId.ThousandBlades
+                });
+            }
+            AI.SelectNextCard(new[] {
+                    CardId.Raiden,
+                    CardId.Felis
+                });
+            return true;
+        }
+```
 
 ### 11. 重载OnNewTurn实现回合开始时重置的变量
 
