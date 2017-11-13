@@ -427,3 +427,7 @@ AI判断能否攻击之前，会以自己的attacker和对方的defender为参�
 如果对方的defender不是电光皇等阻止欧尼斯特发动效果的卡，attacker是光属性，手里有欧尼斯特，就更新attacker的`RealPower`。然后返回被继承的`OnPreBattleBetween`继续处理其他情况。
 
 ### 15. 继续编写AI的一些提示
+* 看一遍已经写好的其他卡组AI
+* 有问题开Issue问
+* WindBot的许多功能并不完善，欢迎提建议
+* 太过遥远的就算了，比如山寨AlphaGo，你行你上，我反正不行
